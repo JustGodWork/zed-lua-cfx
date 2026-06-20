@@ -1,0 +1,10 @@
+id = "lua-cfx"
+name = "Lua CFX"
+version = "0.0.1"
+schema_version = 1
+authors = ["JustGod"]
+description = "tree-sitter-lua patched with CfxLua compound assignment operators (+=, -=, *=, ...). Uses the emmylua language server."
+
+[grammars.lua_cfx]
+repository = "https://github.com/JustGodWork/tree-sitter-lua"
+rev = "a9f3016731bf192db9415158f047412eaeed2800"
