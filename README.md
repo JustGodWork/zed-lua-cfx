@@ -1,40 +1,51 @@
 # Lua CFX — Zed extension
 
-Zed language extension providing syntax highlighting for **CfxLua** (FiveM/RedM Lua),
-the main addition being **compound assignment operators** (`+=`, `-=`, `*=`, `/=`,
-`//=`, `%=`, `^=`, `&=`, `|=`, `<<=`, `>>=`) which the stock `tree-sitter-lua` grammar
-does not parse.
+Zed language extension providing syntax highlighting for **CfxLua** (FiveM/RedM Lua).
+The main addition over the stock `tree-sitter-lua` grammar is **compound assignment
+operators** (`+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `^=`, `&=`, `|=`, `<<=`, `>>=`),
+which the standard grammar does not parse (it produces an error node, breaking the
+coloring of the line).
 
-It only ships the **grammar + queries** (the coloring layer). Language intelligence
-(completion, hover, the `new` hint on `__call` tables, diagnostics) is left to the
-**emmylua** language server, which attaches to the `Lua` language declared here.
+## Scope: coloring only, language-server agnostic
 
-## How it works
+This extension ships **only the grammar + queries** — i.e. the syntax-coloring layer.
+It deliberately does **not** bundle or require any language server. Language
+intelligence (completion, hover, diagnostics) comes from whatever Lua LSP you
+configure in your Zed `settings.json`. It works the same with either:
 
-Three independent layers:
-
-| Layer | Provided by | Config |
+| Layer | Provided by | Config file |
 |---|---|---|
-| Syntax coloring (incl. `+=`) | this extension's forked tree-sitter grammar | — |
-| Intelligence + `new` hint | emmylua language server | `.emmyrc.json` |
-| (alt.) intelligence | lua-language-server | `.luarc.json` |
+| Syntax coloring (incl. `+=`) | **this extension** (forked grammar) | — |
+| Intelligence | **lua-language-server** *or* **emmylua** | `.luarc.json` / `.emmyrc.json` |
 
-The grammar is a fork of [`tree-sitter-grammars/tree-sitter-lua`](https://github.com/tree-sitter-grammars/tree-sitter-lua)
+For the language server to also *understand* the compound operators (no false
+errors), declare them in its config (`runtime.nonstandardSymbol` — present in both
+LuaLS's `.luarc.json` and EmmyLua's `.emmyrc.json`).
+
+> Bonus, EmmyLua-only: EmmyLua adds a `new` inlay hint before tables with a `__call`
+> metamethod (`hint.metaCallHint`). LuaLS does not have this. It's the one reason you
+> might prefer EmmyLua — but it is unrelated to this extension.
+
+## The grammar fork
+
+Fork of [`tree-sitter-grammars/tree-sitter-lua`](https://github.com/tree-sitter-grammars/tree-sitter-lua),
 patched on branch `cfxlua-compound-operators`:
 [JustGodWork/tree-sitter-lua](https://github.com/JustGodWork/tree-sitter-lua).
 It is renamed to `lua_cfx` internally (parser + external scanner symbols) so Zed can
-compile it alongside the stock grammar.
+compile it alongside the stock grammar without a symbol clash.
 
 ## Install (dev extension)
 
 1. Zed → `Ctrl+Shift+P` → `install dev extension` → select this folder.
-2. Make sure the `emmylua` extension is installed (provides the language server).
-3. In Zed `settings.json`, route `.lua` to this language and its server:
+2. Configure your preferred Lua language server in `settings.json`, e.g.:
 
    ```json
    "file_types": { "Lua": ["lua", "lua.txt"] },
    "languages": { "Lua": { "language_servers": ["emmylua"] } }
    ```
+
+   Swap `"emmylua"` for `"lua-language-server"` to use LuaLS instead — the grammar
+   (coloring) is unchanged either way.
 
 ## Updating the grammar
 

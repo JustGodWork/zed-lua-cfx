@@ -20,6 +20,3 @@ brackets = [
     ] },
 ]
 collapsed_placeholder = "--[ ... ]--"
-
-[language_servers.emmylua]
-name = "emmylua"

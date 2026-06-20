@@ -3,7 +3,7 @@ name = "Lua CFX"
 version = "0.0.1"
 schema_version = 1
 authors = ["JustGod"]
-description = "tree-sitter-lua patched with CfxLua compound assignment operators (+=, -=, *=, ...). Uses the emmylua language server."
+description = "tree-sitter-lua grammar patched for CfxLua: compound assignment operators (+=, -=, *=, ...). Syntax highlighting only; works with any Lua language server (LuaLS or EmmyLua)."
 
 [grammars.lua_cfx]
 repository = "https://github.com/JustGodWork/tree-sitter-lua"
